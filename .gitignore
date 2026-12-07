@@ -1,0 +1,7 @@
+# macOS & build artifacts
+.DS_Store
+dist/
+macos/make_icon
+macos/AppIcon.iconset/
+macos/icon_1024.png
+*.zip

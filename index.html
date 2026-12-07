@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>道藏符箓 · 正统道家古法符箓绘制坊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Liu+Jian+Mao+Cao&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700;900&family=Yuji+Mai&family=Zhi+Mang+Xing&display=swap"
+    rel="stylesheet"
+    crossorigin="anonymous"
+  />
+  <!-- 开源书法与说文小篆分片字库（衡山毛笔行书、衡山草书、青柳疏石毛笔、崇羲说文小篆） -->
+  <link rel="stylesheet" href="https://fontsapi.zeoseven.com/2205/main/result.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://fontsapi.zeoseven.com/2201/main/result.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://fontsapi.zeoseven.com/2206/main/result.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://fontsapi.zeoseven.com/820/main/result.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
+</head>
+<body>
+  <!-- 顶部古雅玄坛栏 -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-seal" aria-hidden="true">符籙</div>
+      <div class="brand-text">
+        <h1>道藏符箓 <span class="brand-sub">正统道家古法黄符绘制坊</span></h1>
+        <p class="brand-motto">存思运炁 · 一笔成符 · 符无正印不灵 · 依道藏六段规制精绘</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btnAnimateDraw" class="btn btn-ritual" title="按道家书符笔顺从符头至符脚逐笔演示并钤印">
+        <span class="btn-icon">🖌️</span> 运笔演法
+      </button>
+      <button id="btnReseedQi" class="btn btn-ghost" title="微调毛笔飞白、墨韵浓淡与黄表纸纤维纹理">
+        <span class="btn-icon">☯</span> 演化笔韵
+      </button>
+      <button id="btnToggleHandDraw" class="btn btn-ghost" title="开启后可直接在黄符上执笔添画讳字或点朱">
+        <span class="btn-icon">✍️</span> 亲手点朱
+      </button>
+      <div class="export-group">
+        <button id="btnExportTalisman" class="btn btn-primary" title="导出透明毛边高清黄符原图 (PNG)">
+          请符下载（净符）
+        </button>
+        <button id="btnExportScroll" class="btn btn-secondary" title="导出带玄檀案几与镇纸装裱的古风立轴海报 (PNG)">
+          装裱立轴导出
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主体三栏工坊 -->
+  <main class="workspace">
+    <!-- 左侧：古法制符规制面板 -->
+    <aside class="panel panel-controls" aria-label="制符规制设定">
+      <div class="panel-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-lineage" role="tab" aria-selected="true">传世符谱</button>
+        <button class="tab-btn" data-tab="tab-structure" role="tab" aria-selected="false">六段规制</button>
+        <button class="tab-btn" data-tab="tab-material" role="tab" aria-selected="false">纸墨法印</button>
+      </div>
+
+      <!-- Tab 1: 传世符谱与正文 -->
+      <section id="tab-lineage" class="tab-content active">
+        <div class="control-group">
+          <label class="group-label">一、传世道藏十六符谱预设</label>
+          <div id="presetCatBar" class="cat-bar" role="group" aria-label="符谱分类"></div>
+          <div id="presetGrid" class="preset-grid"></div>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label" for="inputMainText">二、符腹主事真文 / 秘讳祈愿</label>
+          <input
+            type="text"
+            id="inputMainText"
+            class="ancient-input"
+            maxlength="12"
+            value="鎮宅光明"
+            placeholder="如：鎮宅光明、五雷靐斬、招財進寶"
+          />
+          <div class="helper-row">
+            <span class="helper-hint">点击添入纯手绘道藏古讳字（羊毫实时挥毫）：</span>
+            <div id="secretCharBar" class="char-bar"></div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label" for="selectBodyMode">三、符腹道藏章法格局（七式）</label>
+          <select id="selectBodyMode" class="ancient-select">
+            <option value="fuxing" selected>道藏聚形复文合字式（拆字入雨渐耳鬼脚大符廓·最地道）</option>
+            <option value="talismanscript">雨渐耳云篆合文式（正一盟威竖贯复文）</option>
+            <option value="coilingdragon">神霄盘龙聚雷式（九曲电脊·五雷连环鼓）</option>
+            <option value="twinpillar">上清双轨玉字佩符式（双柱联珠·同心瑞结）</option>
+            <option value="mandalawheel">紫微罗城八卦中宫式（罗天八门星盘大阵）</option>
+            <option value="purecloud">灵宝赤书古云篆式（三洞天书纯秘篆·不露俗字）</option>
+            <option value="calligraphy">中锋榜书镇坛大字式（铁画银钩·醒目庄严）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label" for="selectFontFamily">四、名家毛笔与古篆字库（内置13款）</label>
+          <select id="selectFontFamily" class="ancient-select">
+            <optgroup label="【繁简大字库 · 真迹毛笔推荐】">
+              <option value="kouzan-gyosho" selected>衡山毛笔行书（1.3万字繁简·苍劲正统）</option>
+              <option value="bakudai">莫大毛笔浓墨体（2.4万字全字库·浑厚饱满）</option>
+              <option value="kouzan-sousyo">衡山毛笔草书（1.3万字繁简·雷法狂草）</option>
+              <option value="aoyagi">青柳疏石毛笔（枯笔飞白宿墨·古观手书）</option>
+              <option value="yuji-mai">佑字舞毛笔体（正体软毫行楷·灵动飘逸）</option>
+              <option value="yuji-boku">佑字朴古碑体（金石摩崖笔意·古拙凝重）</option>
+            </optgroup>
+            <optgroup label="【大陆书法名家 · 智能繁简同体】">
+              <option value="slide-qiuhong">演示秋鸿豪楷（本地内置·重墨镇宅大楷）</option>
+              <option value="slide-xiaxing">演示夏行楷（本地内置·潇洒行楷）</option>
+              <option value="xuandong">玄冬毛笔大楷（本地内置·端严榜书）</option>
+              <option value="zhi-mang">钟齐志莽行书（连绵游丝行草）</option>
+              <option value="liu-jian">流江毛草体（剑锋凌厉狂草）</option>
+            </optgroup>
+            <optgroup label="【古篆金石与创意符体】">
+              <option value="chongxi-seal">崇羲说文小篆（1.1万字《说文》古篆·天书风）</option>
+              <option value="daoist-sigi">道源符体·雨君鬼臣（本地内置·现代符篆创意体）</option>
+              <option value="custom-daoist" id="optCustomFont" disabled>自定义载入本地字体</option>
+            </optgroup>
+          </select>
+          <div class="font-upload-box">
+            <label for="inputCustomFont" class="btn-upload-font">
+              <span>📂 亦可载入任意额外字体 (.ttf/.otf/.woff2)</span>
+              <input type="file" id="inputCustomFont" accept=".ttf,.otf,.woff,.woff2" hidden />
+            </label>
+            <p class="micro-note">
+              已内置 8 款本地开源 `.ttf` 字库（含道源符体、莫大毛笔、秋鸿楷、夏行楷、悠然小楷等）及 5 款云端古篆毛笔字库，并对生僻古讳字启用纯手绘羊毫笔迹。
+            </p>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label">五、道历干支年款与受符信人斋沐题记</label>
+          <label class="check-item">
+            <input type="checkbox" id="chkEnableColophon" checked />
+            <span>于朱丝栏双廊蝇头小楷竖题道历年款与奉请名号</span>
+          </label>
+          <div id="colophonConfigBox">
+            <select id="selectDateColophonMode" class="ancient-select mt-6">
+              <option value="classic" selected id="optClassicColophon">道历岁次吉旦款（自动推算今日干支）</option>
+              <option value="detailed" id="optDetailedColophon">道历朔望吉时详款（含农历月日）</option>
+              <option value="custom">自定义道历/干支年款…</option>
+            </select>
+            <input
+              type="text"
+              id="inputCustomDateColophon"
+              class="ancient-input small mt-6 hidden"
+              maxlength="16"
+              placeholder="如：道歷四七二三年歲次丙午仲冬吉旦"
+            />
+            <div class="devotee-row">
+              <select id="selectHonorific" class="ancient-select small">
+                <option value="信士" selected>信士</option>
+                <option value="信女">信女</option>
+                <option value="弟子">弟子</option>
+                <option value="善信">善信</option>
+                <option value="合家">合家</option>
+              </select>
+              <input
+                type="text"
+                id="inputDevoteeName"
+                class="ancient-input small"
+                maxlength="6"
+                placeholder="受符人姓名（可留空）"
+              />
+              <select id="selectDevoteeSuffix" class="ancient-select small">
+                <option value="齋沐奉請" selected>齋沐奉請</option>
+                <option value="誠心敬佩">誠心敬佩</option>
+                <option value="叩首奉行">叩首奉行</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: 六段规制细节 -->
+      <section id="tab-structure" class="tab-content">
+        <div class="control-group">
+          <label class="group-label" for="selectFuTou">一、符头 · 祖炁发端（七式）</label>
+          <select id="selectFuTou" class="ancient-select">
+            <option value="sanqing">三清三勾符头（一炁化三清·万法通用）</option>
+            <option value="santai">三台星罡三勾头（三台护身·祈福添寿）</option>
+            <option value="riyue" selected>日月同辉三清头（乾坤定位·光明护宅）</option>
+            <option value="dixing">紫微帝星七政头（北极统星·顺星安岁）</option>
+            <option value="shenxiao">神霄雷篆雨字头（役使雷部·斩邪破煞）</option>
+            <option value="beidi">北帝镇鬼山字剑头（铁面伏魔·威镇群凶）</option>
+            <option value="baogai">奉天宝盖承敕头（紫微宣谕·庄严科仪）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label" for="selectChiLing">二、宣谕 · 敕令法旨（六式）</label>
+          <select id="selectChiLing" class="ancient-select">
+            <option value="chiling" selected>古法连笔「勅令」（奉旨行事）</option>
+            <option value="leiling">神霄雷部「雷令」（雷霆号令）</option>
+            <option value="shengchi">北极紫微「聖勅」（星主圣谕）</option>
+            <option value="fazhi">太上道祖「法旨」（道门慈敕）</option>
+            <option value="jinzhang">玉清元始「金章」（金书玉篆）</option>
+            <option value="tianshu">九天玄坛「天書」（云篆垂文）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label">三、符腹护翼与星罡配置</label>
+          <div class="checkbox-grid">
+            <label class="check-item">
+              <input type="checkbox" id="chkDipper" checked />
+              <span>步罡北斗七星图</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkCloudCoils" checked />
+              <span>九叠云篆盘绕气脉</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkThunderSpiral" checked />
+              <span>古法回文雷篆耳</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkSideCouplet" checked />
+              <span>两侧护法暗咒对仗</span>
+            </label>
+          </div>
+          <div class="sub-inputs" id="sideCoupletInputs">
+            <input type="text" id="inputLeftWing" class="ancient-input small" maxlength="8" value="乾元亨利" title="左翼护卫真言" />
+            <input type="text" id="inputRightWing" class="ancient-input small" maxlength="8" value="家宅永安" title="右翼护卫真言" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label" for="selectFuDan">四、符胆 · 灵窍锁钥（七式）</label>
+          <select id="selectFuDan" class="ancient-select">
+            <option value="ziwei" selected>紫微斗罡胆（七星锁罡·镇守中宫）</option>
+            <option value="jinguang">金光三炁胆（日月炁合文·护体金光）</option>
+            <option value="wulei">五雷镇煞胆（五方雷纹锁井·辟邪破秽）</option>
+            <option value="bagua">先天八卦太极胆（乾坤交泰·镇宅化煞）</option>
+            <option value="baozhu">三昧如意宝珠胆（瑞气盈门·纳福结缘）</option>
+            <option value="hulu">乾坤丹鼎宝葫胆（金丹悬壶·祛病延年）</option>
+            <option value="qixingjian">玄天七星宝剑胆（剑魄凝罡·斩妖断煞）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label" for="selectFuJiao">五、符脚与结煞祝咒（五式）</label>
+          <select id="selectFuJiao" class="ancient-select">
+            <option value="xuanzhen">悬针七旋镇煞脚（一柱擎天·叉煞收兵）</option>
+            <option value="sizong" selected>抱朴子四纵五横脚（道藏古法金网镇守）</option>
+            <option value="sanjian">三戟剑锋斩邪脚（三剑封门·万邪莫入）</option>
+            <option value="lianhua">太乙九品瑞莲脚（莲台托化·清净康宁）</option>
+            <option value="jubaopen">五方聚宝金盆脚（金盘纳珍·财源锁聚）</option>
+          </select>
+          <select id="selectIncantation" class="ancient-select mt-6">
+            <option value="吾奉太上老君急急如律令" selected>吾奉太上老君急急如律令</option>
+            <option value="太上老君勅急急如律令">太上老君勅 · 急急如律令</option>
+            <option value="九天應元雷聲普化天尊勅">九天應元雷聲普化天尊勅</option>
+            <option value="北極真武玄天上帝急急如律令">北極真武玄天上帝急急如律令</option>
+            <option value="太乙救苦天尊青玄九陽勅">太乙救苦天尊青玄九陽勅</option>
+            <option value="九天開化文昌帝君急急如律令">九天開化文昌帝君急急如律令</option>
+            <option value="斗姆元君太歲星君急急如律令">斗姆元君太歲星君急急如律令</option>
+            <option value="上清天官賜福紫微帝君勅">上清天官賜福紫微帝君勅</option>
+            <option value="金光速現覆護真人急急如律令">金光速現覆護真人急急如律令</option>
+            <option value="南斗六司延壽星君急急如律令">南斗六司延壽星君急急如律令</option>
+            <option value="九天玄女娘娘慈悲急急如律令">九天玄女娘娘慈悲急急如律令</option>
+            <option value="上清靈寶大法司急急如律令">上清靈寶大法司急急如律令</option>
+            <option value="custom">自定义结煞咒语…</option>
+          </select>
+          <input
+            type="text"
+            id="inputCustomIncantation"
+            class="ancient-input mt-6 hidden"
+            maxlength="16"
+            placeholder="输入结煞咒语（繁简皆可）"
+          />
+        </div>
+      </section>
+
+      <!-- Tab 3: 纸墨法印 -->
+      <section id="tab-material" class="tab-content">
+        <div class="control-group">
+          <label class="group-label" for="selectPaperStyle">一、符纸材质与包浆（六款）</label>
+          <select id="selectPaperStyle" class="ancient-select">
+            <option value="xianhuang" selected>日常宫观鲜亮正黄纸（鸡皮明黄表纸·鲜亮正统）</option>
+            <option value="huangbiao">古法竹浆草黄表纸（微做旧香火熏染·温润）</option>
+            <option value="minghuang">内坛净坛杏黄绫本（宫观斋醮科仪暖黄）</option>
+            <option value="daozang">陈年道藏黄麻纸（深沉岁月包浆·古卷风）</option>
+            <option value="zhusha">天师丹红朱笺纸（红纸泥金/松烟墨书）</option>
+            <option value="xuanhei">玄冥镇煞乌金纸（玄底朱砂·威严镇宅）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label" for="selectInkStyle">二、丹砂与笔墨成色</label>
+          <select id="selectInkStyle" class="ancient-select">
+            <option value="chensha" selected>辰州水飞朱砂（正统明艳丹砂红）</option>
+            <option value="jixue">古矿鸡血紫砂（暗沉凝重·千年古符色）</option>
+            <option value="songyan">徽州松烟浓墨（玄墨书丹·铁画银钩）</option>
+            <option value="nijin">赤金泥金丹书（皇坛金书玉篆）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label">三、毛笔锋颖与古旧肌理细节</label>
+          <div class="slider-row">
+            <span>羊毫粗细</span>
+            <input type="range" id="rangeBrushWeight" min="0.7" max="1.45" step="0.05" value="1.0" />
+            <span id="valBrushWeight" class="slider-val">适中</span>
+          </div>
+          <div class="slider-row">
+            <span>飞白枯笔</span>
+            <input type="range" id="rangeFeibai" min="0" max="1" step="0.05" value="0.45" />
+            <span id="valFeibai" class="slider-val">45%</span>
+          </div>
+          <div class="slider-row">
+            <span>岁月做旧</span>
+            <input type="range" id="rangeAging" min="0" max="1" step="0.05" value="0.45" />
+            <span id="valAging" class="slider-val">45%</span>
+          </div>
+          <div class="checkbox-grid mt-6">
+            <label class="check-item">
+              <input type="checkbox" id="chkDeckleEdge" checked />
+              <span>手工撕纸毛边</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkBorderFrame" checked />
+              <span>朱丝栏双线外框</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label" for="selectSealType">四、九叠篆说文古印（八款·可拖拽移位）</label>
+          <select id="selectSealType" class="ancient-select">
+            <option value="daojingshibao" selected>「道经师宝印」（万法总印·正统九叠篆）</option>
+            <option value="taishang">「太上老君之印」（太清祖师法印）</option>
+            <option value="leiting">「雷霆都司之印」（神霄雷部镇煞大印）</option>
+            <option value="beiji">「北极驱邪院印」（紫微护宅镇邪印）</option>
+            <option value="xuannv">「九天玄女法印」（祈福良缘护身印）</option>
+            <option value="wenchang">「文昌司禄宝印」（梓潼桂籍功名印）</option>
+            <option value="xuantan">「玄坛元帅法印」（五路招财纳珍印）</option>
+            <option value="taiyi">「太乙救苦宝印」（东极慈尊祛病安神印）</option>
+            <option value="none">不钤盖法印</option>
+          </select>
+          <select id="selectSealMode" class="ancient-select mt-6">
+            <option value="dual" selected>首尾双印（敕令骑缝印 + 符脚镇守印）</option>
+            <option value="center">中宫单印（盖于符腹核心）</option>
+            <option value="bottom">落款单印（盖于符脚结煞处）</option>
+          </select>
+          <div class="slider-row mt-6">
+            <span>印泥斑驳</span>
+            <input type="range" id="rangeSealDistress" min="0.1" max="0.9" step="0.05" value="0.42" />
+            <span id="valSealDistress" class="slider-val">古朴</span>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 中央：玄檀书符净坛画布区 -->
+    <section class="stage-area" aria-label="灵符预览与手书净坛">
+      <!-- 手绘添笔浮动工具条 -->
+      <div id="handDrawToolbar" class="hand-toolbar hidden">
+        <span class="toolbar-badge">✍️ 亲手执笔模式已开启（直接在符纸上挥毫）</span>
+        <label class="toolbar-inline">
+          笔锋
+          <input type="range" id="rangeHandSize" min="3" max="22" value="9" />
+        </label>
+        <button id="btnUndoStroke" class="btn-mini">撤回一笔</button>
+        <button id="btnClearStrokes" class="btn-mini">清空手绘</button>
+        <button id="btnExitHandDraw" class="btn-mini btn-mini-accent">收笔完成</button>
+      </div>
+
+      <div class="altar-desk" id="altarDesk">
+        <div class="paperweight paperweight-top" aria-hidden="true">
+          <span>太上台星 · 应变无停</span>
+        </div>
+
+        <div class="canvas-holder" id="canvasHolder">
+          <canvas id="talismanCanvas" width="760" height="1760"></canvas>
+        </div>
+
+        <div class="paperweight paperweight-bottom" aria-hidden="true">
+          <span>道炁长存 · 万神咸听</span>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <span id="statusHint">提示：已加载本地与云端 13 款毛笔古篆字库；可直接拖动符上朱印位置，或点击「运笔演法」观摩画符全过程。</span>
+      </div>
+    </section>
+
+    <!-- 右侧：道藏符理考释与结构拆解栏 -->
+    <aside class="panel panel-lore" aria-label="道藏符理考释">
+      <div class="lore-header">
+        <h2>道藏符理考释</h2>
+        <span class="lore-tag" id="loreLineageTag">正一盟威护宅法脉</span>
+      </div>
+
+      <div class="lore-card highlight-card">
+        <h3 id="loreTitle">镇宅光明平安符</h3>
+        <p id="loreSummary">
+          依《正一盟威经箓》护宅规制所绘：上禀三清祖炁，宣「勅令」召请四灵护宅神将，中藏紫微斗罡锁窍，下布抱朴子四纵五横金网，安镇宅舍门庭，令合家清泰、光明常照。
+        </p>
+      </div>
+
+      <div class="anatomy-list" id="anatomyList"></div>
+
+      <div class="lore-quote">
+        <p>「画符不知窍，反惹鬼神笑；画符若知窍，惊得鬼神叫。书符之法，全在存思运炁，心笔合一，一气呵成。」</p>
+        <cite>——《道法会元 · 书符法则》</cite>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./js/app.js?v=6"></script>
+</body>
+</html>

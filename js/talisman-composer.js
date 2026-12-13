@@ -1,13 +1,13 @@
 // 正统道家手书符箓一气贯通排版与笔顺生成引擎 (v2.0 纯手书线条与真传骨架重构版)
 // 参校《道法会元》、民间传世朱砂手抄符书（图2~7/9）、《六种常见符头》（图1）及松烟墨书点朱孤本（图10）
 
-import { ANATOMY_EXPLANATIONS } from "./presets.js?v=8";
+import { ANATOMY_EXPLANATIONS } from "./presets.js?v=11";
 import {
   drawBrushStroke,
   drawCalligraphicText,
   drawDaoistSeal,
   resolveRoleInk,
-} from "./brush-engine.js?v=8";
+} from "./brush-engine.js?v=11";
 
 export const FONT_REGISTRY = {
   "kouzan-gyosho": {
@@ -130,11 +130,12 @@ export function composeTalismanOps(w, h, state, noiseObj) {
       y,
       cfg: {
         fontSize,
+        fontKey: opts.fontKey || state.fontFamily,
         fontCandidates: cands,
         fontCss: cands.map((f) => `"${f}"`).join(", ") || mainCss,
         sealScriptOnly: opts.sealScriptOnly ?? fontEntry.sealOnly,
         inkStyle: resolveRoleInk(state.inkStyle, role),
-        feibai: opts.feibai ?? state.feibai * 0.75,
+        feibai: opts.feibai ?? state.feibai * 0.92,
         scaleX: opts.scaleX ?? 1.0,
         scaleY: opts.scaleY ?? 1.0,
         rotation: opts.rotation ?? 0,
@@ -263,41 +264,38 @@ export function executeRenderOp(ctx, op, noiseObj) {
 function buildFuTou(cx, state, pushStroke) {
   const type = normalizeFuTouType(state.fuTou);
 
-  // 辅助：三清飞燕剑芒三挑点（露锋顿按疾挑，绝非笨重粗对勾）
-  const drawThreeSpiritTicks = (yCenter, spread = 88, scale = 1.0, wingWide = false) => {
-    // 中央主点（略高，斜顿右上疾挑）
+  // 辅助：三清飞燕挑点（紧凑凝练的斜顿疾挑飞燕点，绝不拖出过长细天线）
+  const drawThreeSpiritTicks = (yCenter, spread = 86, scale = 1.0, wingWide = false) => {
     pushStroke(
       [
-        { x: cx - 10 * scale, y: yCenter - 16 * scale, p: 0.7 },
-        { x: cx - 2 * scale, y: yCenter + 4 * scale, p: 1.25, sharp: true },
-        { x: cx + 22 * scale, y: yCenter - 20 * scale, p: 0.25 },
+        { x: cx - 8 * scale, y: yCenter - 11 * scale, p: 0.78 },
+        { x: cx - 1 * scale, y: yCenter + 4 * scale, p: 1.28, sharp: true },
+        { x: cx + 14 * scale, y: yCenter - 12 * scale, p: 0.3 },
       ],
-      10.5 * scale,
-      { taperStart: "sharp", taperEnd: "needle" }
+      10.8 * scale,
+      { taperStart: "sharp", taperEnd: "flick" }
     );
-    // 左护点（微低，左顿右上挑）
-    const lx = cx - spread * (wingWide ? 1.45 : 1.0);
-    const ly = yCenter + (wingWide ? 72 : 24) * scale;
+    const lx = cx - spread * (wingWide ? 1.42 : 1.0);
+    const ly = yCenter + (wingWide ? 70 : 22) * scale;
     pushStroke(
       [
-        { x: lx - 11 * scale, y: ly - 9 * scale, p: 0.65 },
-        { x: lx - 2 * scale, y: ly + 10 * scale, p: 1.22, sharp: true },
-        { x: lx + 19 * scale, y: ly - 13 * scale, p: 0.22 },
+        { x: lx - 8 * scale, y: ly - 8 * scale, p: 0.75 },
+        { x: lx - 1 * scale, y: ly + 8 * scale, p: 1.25, sharp: true },
+        { x: lx + 13 * scale, y: ly - 9 * scale, p: 0.28 },
       ],
-      9.8 * scale,
-      { taperStart: "sharp", taperEnd: "needle" }
+      10.0 * scale,
+      { taperStart: "sharp", taperEnd: "flick" }
     );
-    // 右护点（右展飞挑）
-    const rx = cx + spread * (wingWide ? 1.32 : 1.0);
-    const ry = yCenter + (wingWide ? 18 : 20) * scale;
+    const rx = cx + spread * (wingWide ? 1.3 : 1.0);
+    const ry = yCenter + (wingWide ? 18 : 19) * scale;
     pushStroke(
       [
-        { x: rx - 9 * scale, y: ry - 11 * scale, p: 0.65 },
-        { x: rx - 1 * scale, y: ry + 9 * scale, p: 1.22, sharp: true },
-        { x: rx + 22 * scale, y: ry - 15 * scale, p: 0.22 },
+        { x: rx - 7 * scale, y: ry - 9 * scale, p: 0.75 },
+        { x: rx - 1 * scale, y: ry + 8 * scale, p: 1.25, sharp: true },
+        { x: rx + 14 * scale, y: ry - 10 * scale, p: 0.28 },
       ],
-      9.8 * scale,
-      { taperStart: "sharp", taperEnd: "needle" }
+      10.0 * scale,
+      { taperStart: "sharp", taperEnd: "flick" }
     );
   };
 
@@ -465,46 +463,73 @@ function buildFuTou(cx, state, pushStroke) {
   }
 
   if (type === "lianhua") {
-    // 图1 [04 莲花头]：一笔连绵盘绕莲瓣宝盖与双环如意结
-    const ly = 166;
-    // 顶短盖横折下盘双环
+    // 图1 [04 莲花头] 像素级网格采样：顶仰盖 -> 左右对称双耳小环 -> 披肩大莲瓣罩 -> 底横 ∞ 如意双环一笔盘结
+    const topY = 104;
+    const bw = 185;
+    const bh = 148;
+    const M = (ux, uy, p = 1.0, sharp = false) => ({
+      x: cx + ux * bw,
+      y: topY + uy * bh,
+      p,
+      sharp,
+    });
+    // 顶短仰盖与中轴莲心
     pushStroke(
-      [
-        { x: cx - 22, y: ly - 48, p: 1.05 },
-        { x: cx + 20, y: ly - 52, p: 1.2, sharp: true },
-        { x: cx - 24, y: ly - 16, p: 0.95 },
-        { x: cx + 26, y: ly - 18, p: 1.05 },
-        { x: cx, y: ly - 44, p: 0.95 },
-        { x: cx - 4, y: ly + 42, p: 1.05 },
-      ],
-      8.8,
+      [M(-0.16, 0.08, 1.05), M(0.02, 0.04, 1.12), M(0.15, 0.02, 1.24, true), M(0.02, 0.16, 0.95), M(0.0, 0.78, 1.08)],
+      9.4,
       { taperStart: "sharp", taperEnd: "flick" }
     );
-    // 外披莲瓣撇捺罩裙
+    // 上腰双耳如意小圆环
     pushStroke(
       [
-        { x: cx - 8, y: ly - 24, p: 1.1 },
-        { x: cx - 46, y: ly + 12, p: 1.02 },
-        { x: cx - 72, y: ly + 42, p: 0.25 },
+        M(-0.02, 0.26, 0.9),
+        M(-0.22, 0.18, 1.02),
+        M(-0.24, 0.32, 1.05),
+        M(0.0, 0.32, 0.92),
+        M(0.22, 0.18, 1.02),
+        M(0.24, 0.33, 1.05),
+        M(0.0, 0.33, 0.9),
       ],
-      9.6,
-      { taperStart: "sharp", taperEnd: "needle" }
+      7.8,
+      { taperStart: "hairline", taperEnd: "flick" }
+    );
+    // 外罩舒展鹤翼大莲裙（左垂抱环、右展燕尾飞捺）
+    pushStroke(
+      [M(-0.04, 0.32, 1.1), M(-0.34, 0.56, 1.06), M(-0.46, 0.84, 1.08), M(-0.32, 0.95, 0.96), M(-0.04, 0.82, 0.78)],
+      9.2,
+      { taperStart: "sharp", taperEnd: "flick" }
     );
     pushStroke(
-      [
-        { x: cx + 6, y: ly - 24, p: 0.75 },
-        { x: cx + 52, y: ly + 18, p: 1.16 },
-        { x: cx + 86, y: ly + 38, p: 0.35 },
-      ],
-      10.2,
+      [M(0.04, 0.31, 0.72), M(0.32, 0.52, 1.14), M(0.56, 0.71, 1.28), M(0.72, 0.76, 0.25)],
+      10.6,
       { taperStart: "hairline", taperEnd: "yanwei" }
     );
-    // 莲座横向 ∞ 如意双环一笔结
-    pushStroke(makeFigureEightPts(cx, ly + 44, 52, 24, 1), 7.8, {
-      taperStart: "hairline",
-      taperEnd: "flick",
-    });
-    return 236;
+    // 内部双莲瓣与底部 ∞ 横环底座
+    pushStroke(
+      [
+        M(-0.04, 0.44, 0.9),
+        M(-0.22, 0.66, 1.04),
+        M(-0.04, 0.82, 0.95),
+        M(0.24, 0.66, 1.04),
+        M(0.04, 0.44, 0.88),
+      ],
+      7.6,
+      { taperStart: "hairline", taperEnd: "flick" }
+    );
+    pushStroke(
+      [
+        M(-0.36, 0.86, 0.95),
+        M(0.0, 0.83, 1.04),
+        M(0.36, 0.82, 1.14),
+        M(0.39, 0.94, 1.08),
+        M(0.04, 0.91, 1.02),
+        M(-0.32, 0.98, 1.05),
+        M(-0.41, 0.91, 0.85),
+      ],
+      8.2,
+      { taperStart: "sharp", taperEnd: "flick" }
+    );
+    return 254;
   }
 
   if (type === "bagua") {
@@ -625,7 +650,7 @@ function normalizeFuTouType(raw) {
 }
 
 // ---------------------------------------------------------------------------
-// 二、敕令 · 覆天大撇捺燕尾伞盖系统（参校图1 03、图3~9、图8毛笔实拍与图10墨符）
+// 二、敕令 · 真迹网格像素级复刻「狂草 / 行草覆天大伞盖」（参校图10狂草墨迹、图1-03与图8羊毫实拍）
 // ---------------------------------------------------------------------------
 
 function buildChiLingCanopy(cx, startY, state, pushStroke, pushGlyph) {
@@ -637,7 +662,6 @@ function buildChiLingCanopy(cx, startY, state, pushStroke, pushGlyph) {
     wufeng: ["吾", "奉"],
     leiling: ["雷", "霆"],
     taishang: ["太", "上"],
-    // 兼容旧版选项值
     shengchi: ["北", "帝"],
     fazhi: ["太", "上"],
     jinzhang: ["玉", "帝"],
@@ -647,178 +671,325 @@ function buildChiLingCanopy(cx, startY, state, pushStroke, pushGlyph) {
 
   let curY = startY;
 
-  // 1. 若有尊神圣号前缀（如「玉帝」「北帝」「吾奉」），紧凑行草串写于敕字上方（还原图3、图7、图9）
+  // 1. 若有尊神圣号前缀（如「玉帝」「北帝」「吾奉」），以原生行草连绵挥毫于敕字上方
   if (prefixChars.length > 0 && !isTianmen) {
     for (let i = 0; i < prefixChars.length; i++) {
-      pushGlyph(prefixChars[i], cx + (i % 2 === 0 ? -2 : 3), curY + 28, 66, {
-        scaleX: 1.04,
-        scaleY: 0.92,
-        rotation: i % 2 === 0 ? -0.03 : 0.03,
+      const dipFeibai = state.feibai * (0.82 + i * 0.25);
+      pushGlyph(prefixChars[i], cx + (i % 2 === 0 ? -3 : 3), curY + 30, 64, {
+        fontKey: "kouzan-sousyo",
+        scaleX: 0.98,
+        scaleY: 0.94,
+        feibai: dipFeibai,
+        rotation: i % 2 === 0 ? -0.035 : 0.035,
       });
       curY += 56;
     }
-    curY += 6;
+    curY += 4;
   }
 
-  // 2. 纯手书狂草/行草「敕」字冠顶（左「束」紧结连丝 + 右「攵」劲撇腾钩，左右紧凑呼应）
-  const chiY = curY + 54;
-  const sc = isTianmen ? 1.12 : 0.96;
+  if (isTianmen) {
+    // =========================================================================
+    // 模式 A：1:1 像素网格级复刻图10传世松烟狂草「敕令」覆天大盖 (grid_img10_chiling.png)
+    // =========================================================================
+    const boxTop = curY - 22;
+    const boxW = 536;
+    const boxH = 408;
+    const G = (gx, gy, p = 1.0, sharp = false) => ({
+      x: cx + (gx - 0.482) * boxW,
+      y: boxTop + gy * boxH,
+      p,
+      sharp,
+    });
 
-  // 左「束」：仰横 -> 扁口一笔盘环 -> 贯中长竖 -> 撇提牵丝入右部
+    // (1) 左「束」起首斜顿折仰横
+    pushStroke(
+      [
+        G(0.242, 0.142, 0.85),
+        G(0.264, 0.168, 1.06),
+        G(0.218, 0.236, 1.34, true),
+        G(0.302, 0.194, 1.16),
+        G(0.382, 0.162, 0.95),
+      ],
+      13.5,
+      { taperStart: "sharp", taperEnd: "flick" }
+    );
+
+    // (2) 「束」顶游丝兜环 -> 中腹盘圈 -> 左下凌厉飞掠长斜撇
+    pushStroke(
+      [
+        G(0.382, 0.162, 0.55),
+        G(0.352, 0.106, 0.42),
+        G(0.325, 0.168, 0.62),
+        G(0.308, 0.258, 0.92),
+        G(0.388, 0.222, 0.95),
+        G(0.456, 0.212, 0.78),
+        G(0.462, 0.24, 0.98),
+        G(0.332, 0.308, 1.06),
+        G(0.182, 0.388, 0.14),
+      ],
+      10.8,
+      { taperStart: "hairline", taperEnd: "needle", feibai: Math.max(0.45, state.feibai * 1.15) }
+    );
+
+    // (3) 「束」中轴重按擎柱 -> 左挑钩 -> 8字游丝牵连入右部「攵」
+    pushStroke(
+      [
+        G(0.368, 0.132, 1.3),
+        G(0.362, 0.285, 1.15),
+        G(0.354, 0.452, 1.22, true),
+        G(0.282, 0.418, 0.88, true),
+        G(0.368, 0.352, 0.66),
+        G(0.448, 0.306, 0.62),
+        G(0.465, 0.368, 0.76),
+        G(0.436, 0.372, 0.64),
+        G(0.446, 0.285, 0.36),
+      ],
+      12.4,
+      { taperStart: 0.06, taperEnd: "flick" }
+    );
+
+    // (4) 右「攵」高耸顿头 -> 左兜草环 -> 右耸折肩
+    pushStroke(
+      [
+        G(0.572, 0.082, 1.22),
+        G(0.592, 0.104, 1.35),
+        G(0.586, 0.244, 1.18),
+        G(0.496, 0.278, 0.9),
+        G(0.536, 0.226, 0.72),
+        G(0.618, 0.204, 0.85),
+        G(0.662, 0.234, 1.3),
+      ],
+      14.8,
+      { taperStart: 0.06, taperEnd: "blunt" }
+    );
+
+    // (5) 贯天鹤翼大长撇（自「攵」右肩一笔弧掠而下，直接化作「令」字左翼覆天长盖！）
+    pushStroke(
+      [
+        G(0.662, 0.234, 1.28),
+        G(0.555, 0.318, 1.1),
+        G(0.425, 0.445, 1.14),
+        G(0.285, 0.592, 1.08),
+        G(0.162, 0.748, 0.98),
+        G(0.082, 0.872, 0.66),
+        G(0.022, 0.948, 0.1),
+      ],
+      16.6,
+      { taperStart: 0.08, taperEnd: "needle", feibai: Math.max(0.48, state.feibai * 1.2) }
+    );
+
+    // (6) 右展新月飞天大弯钩（图10右上标志性悬月飞锋！）
+    pushStroke(
+      [
+        G(0.574, 0.312, 1.14),
+        G(0.548, 0.418, 1.16),
+        G(0.585, 0.478, 1.2),
+        G(0.695, 0.498, 1.18),
+        G(0.812, 0.482, 1.24),
+        G(0.875, 0.422, 1.08),
+        G(0.884, 0.345, 0.58),
+        G(0.872, 0.286, 0.1),
+      ],
+      14.2,
+      { taperStart: "sharp", taperEnd: "needle", feibai: Math.max(0.42, state.feibai * 1.1) }
+    );
+
+    // (7) 覆地枯笔燕尾重捺（丰富的多毫束刷痕与宣纸飞白砂眼！）
+    pushStroke(
+      [
+        G(0.428, 0.452, 0.42),
+        G(0.488, 0.488, 0.72),
+        G(0.605, 0.595, 1.05),
+        G(0.745, 0.732, 1.22),
+        G(0.875, 0.838, 1.32),
+        G(0.988, 0.888, 0.16),
+      ],
+      18.8,
+      {
+        taperStart: "hairline",
+        taperEnd: "yanwei",
+        feibai: Math.max(0.56, state.feibai * 1.35),
+      }
+    );
+
+    // (8) 伞檐双胁辰砂点朱手书「月」「日」
+    const moonPt = G(0.318, 0.502);
+    const sunPt = G(0.536, 0.492);
+    drawMiniHandMoon(moonPt.x, moonPt.y, 16.5, pushStroke);
+    drawMiniHandSun(sunPt.x, sunPt.y, 16.5, pushStroke);
+
+    // (9) 伞盖下「令」心草书盘云诀（完全按图10真迹草法圆转兜环，彻底告别生硬Z折！）
+    pushStroke(
+      [G(0.332, 0.615, 0.32), G(0.428, 0.568, 1.08), G(0.496, 0.578, 1.28)],
+      13.6,
+      { taperStart: "hairline", taperEnd: "blunt" }
+    );
+    pushStroke(
+      [
+        G(0.358, 0.668, 1.08),
+        G(0.448, 0.608, 1.22),
+        G(0.506, 0.626, 1.12),
+        G(0.405, 0.665, 0.86),
+        G(0.498, 0.642, 1.08),
+        G(0.422, 0.698, 1.06),
+        G(0.346, 0.752, 1.26, true),
+        G(0.438, 0.702, 1.04),
+        G(0.538, 0.744, 1.24),
+        G(0.628, 0.694, 0.14),
+      ],
+      13.8,
+      { taperStart: "sharp", taperEnd: "needle" }
+    );
+
+    const handoffPt = G(0.482, 0.775);
+    return {
+      nextY: handoffPt.y,
+      roofBottomY: G(0.022, 0.948).y,
+      wingSpanL: 252,
+      wingSpanR: 264,
+    };
+  }
+
+  // ===========================================================================
+  // 模式 B：正统朱砂手抄符书行草「敕令」合文大伞盖（采用真迹紧结草书骨法，潇洒劲健不松散！）
+  // ===========================================================================
+  const boxTop = curY - 12;
+  const boxW = 428;
+  const boxH = 312;
+  const C = (gx, gy, p = 1.0, sharp = false) => ({
+    x: cx + (gx - 0.485) * boxW,
+    y: boxTop + gy * boxH,
+    p,
+    sharp,
+  });
+
+  // (1) 左「束」行草紧结折仰横 + 顶兜游丝盘左撇
   pushStroke(
     [
-      { x: cx - 84 * sc, y: chiY - 32 * sc, p: 0.92 },
-      { x: cx - 12 * sc, y: chiY - 46 * sc, p: 1.16 },
+      C(0.26, 0.145, 0.88),
+      C(0.24, 0.228, 1.3, true),
+      C(0.315, 0.192, 1.14),
+      C(0.392, 0.16, 0.98),
     ],
-    10.4 * sc,
-    { taperStart: "sharp", taperEnd: "blunt" }
-  );
-  pushStroke(
-    [
-      { x: cx - 76 * sc, y: chiY - 12 * sc, p: 0.95 },
-      { x: cx - 14 * sc, y: chiY - 24 * sc, p: 1.15, sharp: true },
-      { x: cx - 22 * sc, y: chiY + 8 * sc, p: 0.98, sharp: true },
-      { x: cx - 70 * sc, y: chiY + 11 * sc, p: 1.02 },
-      { x: cx - 66 * sc, y: chiY - 10 * sc, p: 0.65 },
-    ],
-    9.0 * sc,
+    11.4,
     { taperStart: "sharp", taperEnd: "flick" }
   );
   pushStroke(
     [
-      { x: cx - 44 * sc, y: chiY - 74 * sc, p: 1.24 },
-      { x: cx - 45 * sc, y: chiY - 10 * sc, p: 1.06 },
-      { x: cx - 48 * sc, y: chiY + 48 * sc, p: 0.28 },
+      C(0.392, 0.16, 0.58),
+      C(0.358, 0.106, 0.48),
+      C(0.326, 0.18, 0.72),
+      C(0.316, 0.265, 0.94),
+      C(0.452, 0.215, 0.88),
+      C(0.458, 0.242, 0.98),
+      C(0.21, 0.378, 0.16),
     ],
-    11.8 * sc,
-    { taperStart: 0.07, taperEnd: "needle" }
+    9.4,
+    { taperStart: "hairline", taperEnd: "needle", feibai: Math.max(0.42, state.feibai * 1.1) }
   );
-  // 左下疾撇带游丝横穿向右上（还原图10与图8草书连绵势）
+  // 「束」中轴劲竖挑钩连游丝入右「攵」
   pushStroke(
     [
-      { x: cx - 46 * sc, y: chiY + 4 * sc, p: 1.05 },
-      { x: cx - 96 * sc, y: chiY + 38 * sc, p: 1.14, sharp: true },
-      { x: cx - 18 * sc, y: chiY + 2 * sc, p: 0.68 },
-      { x: cx + 24 * sc, y: chiY - 26 * sc, p: 0.52 },
+      C(0.372, 0.125, 1.28),
+      C(0.365, 0.28, 1.12),
+      C(0.358, 0.445, 1.2, true),
+      C(0.294, 0.412, 0.86, true),
+      C(0.445, 0.305, 0.62),
+      C(0.462, 0.362, 0.72),
+      C(0.442, 0.292, 0.38),
     ],
-    9.0 * sc,
-    { taperStart: "sharp", taperEnd: "flick" }
-  );
-
-  // 右「攵」顶撇折横
-  pushStroke(
-    [
-      { x: cx + 36 * sc, y: chiY - 76 * sc, p: 1.24 },
-      { x: cx + 10 * sc, y: chiY - 22 * sc, p: 1.02, sharp: true },
-      { x: cx + 68 * sc, y: chiY - 34 * sc, p: 1.18 },
-    ],
-    11.4 * sc,
+    10.8,
     { taperStart: 0.06, taperEnd: "flick" }
   );
 
-  if (isTianmen) {
-    // 图10孤本标志性右展新月飞天大弯钩！
-    pushStroke(
-      [
-        { x: cx + 16, y: chiY - 10, p: 0.85 },
-        { x: cx + 76, y: chiY + 42, p: 1.14 },
-        { x: cx + 156, y: chiY + 38, p: 1.22 },
-        { x: cx + 184, y: chiY + 4, p: 1.08 },
-        { x: cx + 178, y: chiY - 46, p: 0.16 },
-      ],
-      13.0,
-      { taperStart: "hairline", taperEnd: "needle" }
-    );
-  } else {
-    // 传统朱砂符书紧结草书「攵」盘环（图1 03 & 图8）
-    pushStroke(
-      [
-        { x: cx + 14 * sc, y: chiY - 14 * sc, p: 0.88 },
-        { x: cx + 64 * sc, y: chiY + 18 * sc, p: 1.14, sharp: true },
-        { x: cx + 36 * sc, y: chiY + 30 * sc, p: 0.88 },
-      ],
-      10.0 * sc,
-      { taperStart: "hairline", taperEnd: "flick" }
-    );
-  }
-
-  // 3. 覆天「人」字大伞盖：从「敕」右部一笔长撇斜劈而下，配气势磅礴的燕尾重捺！
-  const roofApexY = chiY + 44 * sc;
-  const wingSpanL = isTianmen ? 252 : 184;
-  const wingSpanR = isTianmen ? 264 : 196;
-  const wingDropL = isTianmen ? 194 : 132;
-  const wingDropR = isTianmen ? 174 : 122;
-
-  // 贯天长撇（自敕右撇腰一笔直掠左下成伞盖左翼！）
+  // (2) 右「攵」高耸顿头折肩 + 一气呵成鹤翼长撇化作「令」字左盖！
   pushStroke(
     [
-      { x: cx + 48 * sc, y: chiY - 30 * sc, p: 1.2 },
-      { x: cx - 4, y: roofApexY, p: 1.12 },
-      { x: cx - wingSpanL * 0.56, y: roofApexY + wingDropL * 0.55, p: 0.96 },
-      { x: cx - wingSpanL, y: roofApexY + wingDropL, p: 0.14 },
+      C(0.568, 0.086, 1.24),
+      C(0.585, 0.11, 1.32),
+      C(0.576, 0.245, 1.14),
+      C(0.498, 0.276, 0.88),
+      C(0.608, 0.205, 0.86),
+      C(0.654, 0.232, 1.28),
     ],
-    isTianmen ? 16.2 : 13.6,
-    { taperStart: 0.08, taperEnd: "needle", feibai: Math.max(0.32, state.feibai) }
+    12.4,
+    { taperStart: 0.06, taperEnd: "blunt" }
+  );
+  pushStroke(
+    [
+      C(0.654, 0.232, 1.26),
+      C(0.548, 0.322, 1.1),
+      C(0.425, 0.448, 1.12),
+      C(0.28, 0.605, 1.04),
+      C(0.145, 0.775, 0.88),
+      C(0.045, 0.915, 0.12),
+    ],
+    14.0,
+    { taperStart: 0.08, taperEnd: "needle", feibai: Math.max(0.45, state.feibai * 1.18) }
+  );
+  // 「攵」右侧精悍行草敛钩（参校图1-03紧凑右收势）
+  pushStroke(
+    [
+      C(0.565, 0.305, 1.08),
+      C(0.645, 0.395, 1.18),
+      C(0.715, 0.385, 1.12),
+      C(0.735, 0.315, 0.22),
+    ],
+    10.6,
+    { taperStart: "sharp", taperEnd: "needle" }
   );
 
-  // 覆地燕尾大捺（轻入伞顶 -> 渐按铺毫 -> 重顿捺肚 -> 水平飞出燕尾尖锋！）
+  // (3) 覆天枯笔燕尾重捺（饱含连续羊毫刷丝与潇洒水平燕尾锋！）
   pushStroke(
     [
-      { x: cx - 8, y: roofApexY + 4, p: 0.65 },
-      { x: cx + wingSpanR * 0.42, y: roofApexY + wingDropR * 0.52, p: 1.05 },
-      { x: cx + wingSpanR * 0.78, y: roofApexY + wingDropR * 0.9, p: 1.24 },
-      { x: cx + wingSpanR, y: roofApexY + wingDropR, p: 0.38 },
+      C(0.428, 0.452, 0.42),
+      C(0.5, 0.502, 0.78),
+      C(0.635, 0.625, 1.12),
+      C(0.795, 0.765, 1.28),
+      C(0.905, 0.825, 1.34),
+      C(0.995, 0.848, 0.16),
     ],
-    isTianmen ? 18.2 : 15.4,
+    16.2,
     {
       taperStart: "hairline",
       taperEnd: "yanwei",
-      feibai: Math.max(0.38, state.feibai * 1.05),
+      feibai: Math.max(0.52, state.feibai * 1.3),
     }
   );
 
-  // 4. 伞檐下点朱「月」「日」双窍（图10真传：左月右日嵌于人字大盖两肩）
-  if (
-    isTianmen ||
-    state.inkStyle === "mojidianzhu" ||
-    state.fuTou === "riyue"
-  ) {
-    drawMiniHandMoon(cx - 78 * sc, roofApexY + 12, 15.5 * sc, pushStroke);
-    drawMiniHandSun(cx + 62 * sc, roofApexY + 8, 15.5 * sc, pushStroke);
+  if (state.inkStyle === "mojidianzhu" || state.fuTou === "riyue") {
+    const mp = C(0.32, 0.505);
+    const sp = C(0.54, 0.495);
+    drawMiniHandMoon(mp.x, mp.y, 14.5, pushStroke);
+    drawMiniHandSun(sp.x, sp.y, 14.5, pushStroke);
   }
 
-  // 5. 伞盖下「令」心草书盘云诀（一笔连绵收于中轴，无缝交棒给符身主脉）
-  const coilTopY = roofApexY + 38;
-  // 令心仰点
+  // (4) 伞盖下灵动圆转「令」心草书盘云诀（一笔连绵收归中轴交棒给符身！）
   pushStroke(
-    [
-      { x: cx - 10, y: coilTopY, p: 0.85 },
-      { x: cx + 10, y: coilTopY + 13, p: 1.22 },
-    ],
-    10.4,
-    { taperStart: "sharp", taperEnd: "flick" }
+    [C(0.355, 0.615, 0.38), C(0.442, 0.572, 1.08), C(0.505, 0.582, 1.24)],
+    11.4,
+    { taperStart: "hairline", taperEnd: "blunt" }
   );
-
-  // 令字盘旋横折云托
-  const handoffY = coilTopY + (isTianmen ? 102 : 84);
   pushStroke(
     [
-      { x: cx - 38 * sc, y: coilTopY + 32, p: 0.98 },
-      { x: cx + 38 * sc, y: coilTopY + 24, p: 1.22, sharp: true },
-      { x: cx - 28 * sc, y: coilTopY + 66, p: 1.04, sharp: true },
-      { x: cx + 44 * sc, y: coilTopY + 64, p: 1.18 },
-      { x: cx + 6, y: handoffY - 8, p: 0.95 },
-      { x: cx, y: handoffY, p: 0.88 },
+      C(0.375, 0.675, 1.06),
+      C(0.465, 0.622, 1.2),
+      C(0.512, 0.642, 1.1),
+      C(0.385, 0.745, 1.18, true),
+      C(0.478, 0.715, 1.04),
+      C(0.535, 0.775, 1.18),
+      C(0.485, 0.855, 0.96),
     ],
-    isTianmen ? 13.5 : 10.8,
+    11.6,
     { taperStart: "sharp", taperEnd: "join" }
   );
 
+  const handoffY = C(0.485, 0.855).y;
   return {
     nextY: handoffY,
-    roofBottomY: roofApexY + wingDropL,
-    wingSpanL,
-    wingSpanR,
+    roofBottomY: C(0.045, 0.915).y,
+    wingSpanL: 188,
+    wingSpanR: 218,
   };
 }
 
@@ -1101,83 +1272,100 @@ function buildTianmenDianmoBody(cx, startY, rawChars, state, pushStroke, pushGly
     });
   }
 
-  // 右柱中腰横挥飞芒剑气一笔（图10右侧中段标志性横挑飞锋！）
+  // 右柱中腰横挥飞芒剑气一笔（按图10网格复刻：自中宫右翼横穿右柱疾掠而出！）
   pushStroke(
     [
-      { x: cx + 76, y: pillarTopY + 245, p: 1.1 },
-      { x: cx + 146, y: pillarTopY + 236, p: 0.95 },
-      { x: cx + 224, y: pillarTopY + 242, p: 0.14 },
+      { x: cx + 46, y: pillarTopY + 236, p: 1.16 },
+      { x: cx + 132, y: pillarTopY + 216, p: 0.96 },
+      { x: cx + 222, y: pillarTopY + 218, p: 0.1 },
     ],
-    9.4,
-    { taperStart: "sharp", taperEnd: "needle" }
+    9.8,
+    { taperStart: "sharp", taperEnd: "needle", feibai: Math.max(0.5, state.feibai * 1.2) }
   );
 
-  // 2. 中宫粗壮镇坛主脊 + 狂草盘绕秘文叠合（图10中央浓墨交织核）
-  const coreTopY = pillarTopY + 22;
+  // 2. 中宫粗壮镇坛主脊 + 狂草游龙双翼盘环（按图10网格精细复刻圆转草书环，摒弃生硬折角）
+  const coreTopY = pillarTopY + 16;
   const coreBotY = 1095;
 
-  // 顶左两点斗星引气 + 宽横压阵
+  // 顶左斗星挑点 + 宽厚抗肩压阵横
   pushStroke(
-    [{ x: cx - 34, y: coreTopY, p: 0.9 }, { x: cx - 22, y: coreTopY + 16, p: 1.2 }],
-    10.2,
+    [
+      { x: cx - 38, y: coreTopY + 6, p: 0.85 },
+      { x: cx - 24, y: coreTopY + 26, p: 1.24, sharp: true },
+      { x: cx - 10, y: coreTopY + 18, p: 0.45 },
+    ],
+    10.6,
     { taperStart: "sharp", taperEnd: "flick" }
   );
   pushStroke(
-    [{ x: cx - 64, y: coreTopY + 62, p: 1.1 }, { x: cx + 78, y: coreTopY + 50, p: 1.25 }],
-    14.5,
+    [
+      { x: cx - 86, y: coreTopY + 86, p: 0.45 },
+      { x: cx - 36, y: coreTopY + 64, p: 1.14 },
+      { x: cx + 76, y: coreTopY + 52, p: 1.3 },
+    ],
+    14.6,
     { taperStart: "sharp", taperEnd: "blunt" }
   );
 
-  // 贯心中锋擎天主竖
+  // 贯心中锋擎天主竖（浓墨带枯笔刷丝）
   pushStroke(
     [
-      { x: cx + 2, y: coreTopY - 6, p: 1.28 },
+      { x: cx + 2, y: coreTopY - 8, p: 1.32 },
       { x: cx - 1, y: (coreTopY + coreBotY) * 0.5, p: 1.08 },
-      { x: cx + 1, y: coreBotY + 26, p: 1.16 },
+      { x: cx + 1, y: coreBotY + 28, p: 1.18 },
     ],
-    17.5,
-    { taperStart: 0.06, taperEnd: "flick" }
+    17.6,
+    { taperStart: 0.06, taperEnd: "flick", feibai: Math.max(0.42, state.feibai) }
   );
 
-  // 左翼草书双环游龙结（紧抱中脊左侧，还原图10左腰草书飞环）
+  // 左翼草书双空心环游龙丝（按 grid_img10_body 左翼圆润双圈复刻）
   pushStroke(
     [
-      { x: cx - 12, y: coreTopY + 86, p: 0.95 },
-      { x: cx - 84, y: coreTopY + 122, p: 1.08 },
-      { x: cx - 72, y: coreTopY + 268, p: 1.02 },
-      { x: cx - 42, y: coreTopY + 178, p: 0.85 },
-      { x: cx - 54, y: coreTopY + 345, p: 1.12 },
-      { x: cx + 6, y: coreTopY + 412, p: 0.6 },
+      { x: cx - 22, y: coreTopY + 68, p: 0.92 },
+      { x: cx - 78, y: coreTopY + 108, p: 0.85 },
+      { x: cx - 60, y: coreTopY + 162, p: 0.95 },
+      { x: cx - 76, y: coreTopY + 132, p: 0.82 },
+      { x: cx - 50, y: coreTopY + 206, p: 1.04 },
+      { x: cx - 68, y: coreTopY + 298, p: 1.14 },
+      { x: cx - 48, y: coreTopY + 308, p: 1.08 },
+      { x: cx - 52, y: coreTopY + 238, p: 0.92 },
+      { x: cx - 44, y: coreTopY + 312, p: 0.98 },
+      { x: cx + 8, y: coreTopY + 356, p: 0.45 },
     ],
-    10.2,
-    { taperStart: "sharp", taperEnd: "flick" }
+    9.6,
+    { taperStart: "hairline", taperEnd: "flick", feibai: Math.max(0.45, state.feibai * 1.15) }
   );
 
-  // 右翼草书月牙盘钩（紧抱中脊右侧）
+  // 右翼草书双环月牙抱肋（按 grid_img10_body 右翼复刻）
   pushStroke(
     [
-      { x: cx + 52, y: coreTopY + 128, p: 1.1 },
-      { x: cx + 32, y: coreTopY + 296, p: 1.05 },
-      { x: cx + 82, y: coreTopY + 168, p: 1.14, sharp: true },
-      { x: cx + 72, y: coreTopY + 318, p: 1.06 },
-      { x: cx + 36, y: coreTopY + 332, p: 0.4 },
+      { x: cx + 38, y: coreTopY + 138, p: 0.55 },
+      { x: cx + 68, y: coreTopY + 94, p: 1.04 },
+      { x: cx + 82, y: coreTopY + 124, p: 1.14 },
+      { x: cx + 46, y: coreTopY + 216, p: 1.12 },
+      { x: cx + 44, y: coreTopY + 308, p: 1.18 },
+      { x: cx + 68, y: coreTopY + 278, p: 1.02 },
+      { x: cx + 76, y: coreTopY + 204, p: 0.92 },
+      { x: cx + 46, y: coreTopY + 224, p: 0.85 },
     ],
-    10.4,
-    { taperStart: "sharp", taperEnd: "needle" }
+    9.8,
+    { taperStart: "hairline", taperEnd: "flick", feibai: Math.max(0.45, state.feibai * 1.15) }
   );
 
-  // 将用户所书主事真文（如「鎮宅光明」）以紧凑行草叠嵌于中宫主脊之上，字与符骨浑然一体
+  // 将主事真文（如「鎮宅光明」）以全原生多毫束狂草笔画挥毫叠嵌于中脊之上，墨气浑然一体
   const chars = rawChars.slice(0, 6);
   const count = Math.max(1, chars.length);
-  const usable = coreBotY - (coreTopY + 88);
-  const step = Math.min(96, usable / count);
-  const fSize = Math.min(88, Math.max(58, step * 0.96));
-  const sy = coreTopY + 96 + (usable - (count - 1) * step) / 2;
+  const usable = coreBotY - (coreTopY + 86);
+  const step = Math.min(94, usable / count);
+  const fSize = Math.min(84, Math.max(56, step * 0.94));
+  const sy = coreTopY + 94 + (usable - (count - 1) * step) / 2;
   for (let i = 0; i < count; i++) {
     pushGlyph(chars[i], cx + (i % 2 === 0 ? -3 : 4), sy + i * step, fSize, {
-      scaleX: 0.92,
+      fontKey: "kouzan-sousyo",
+      scaleX: 0.88,
       scaleY: 0.96,
-      rotation: (i % 2 === 0 ? -1 : 1) * 0.03,
+      feibai: Math.max(0.45, state.feibai * (0.9 + (i % 3) * 0.2)),
+      rotation: (i % 2 === 0 ? -1 : 1) * 0.035,
     });
   }
 
@@ -1950,7 +2138,7 @@ function buildRitualColophons(w, state, pushStroke, pushGlyph) {
   }
 }
 
-// 内室行草串气排字：模拟道士一气疾书的左右微摆、大小错落与上下游丝牵连
+// 内室行草串气排字：模拟道士一气蘸墨疾书的浓枯呼吸（每三字一蘸墨，由浓润渐生飞白刷痕）与上下游丝牵连
 function renderFlowingChamberChars(
   cx,
   topY,
@@ -1959,34 +2147,38 @@ function renderFlowingChamberChars(
   connectSilk,
   pushStroke,
   pushGlyph,
-  maxFontOverride = 86
+  maxFontOverride = 84
 ) {
   const list = chars.length > 0 ? chars.slice(0, 9) : ["平", "安"];
   const count = list.length;
   const span = Math.max(80, botY - topY);
-  const step = Math.min(104, span / count);
-  const fSize = Math.min(maxFontOverride, Math.max(46, step * 0.94));
+  const step = Math.min(102, span / count);
+  const fSize = Math.min(maxFontOverride, Math.max(46, step * 0.93));
   const sy = topY + (span - (count - 1) * step) / 2;
 
   for (let i = 0; i < count; i++) {
-    const sway = ((i % 3) - 1) * 3.5;
-    const rot = (i % 2 === 0 ? -1 : 1) * 0.032;
+    const dipPhase = i % 3; // 0: 新蘸饱墨, 1: 健劲中墨, 2: 渴笔飞白
+    const sway = ((i % 3) - 1) * 4.2;
+    const rot = (i % 2 === 0 ? -1 : 1) * 0.036;
+    const sizeMod = dipPhase === 0 ? 1.04 : dipPhase === 2 ? 0.95 : 1.0;
     const cy = sy + i * step;
-    pushGlyph(list[i], cx + sway, cy, fSize, {
+
+    pushGlyph(list[i], cx + sway, cy, fSize * sizeMod, {
       scaleX: 0.96,
-      scaleY: 0.96,
+      scaleY: 0.98,
       rotation: rot,
+      feibai: dipPhase === 0 ? 0.34 : dipPhase === 1 ? 0.48 : 0.68,
     });
 
     if (connectSilk && i < count - 1) {
       pushStroke(
         [
-          { x: cx + sway - 2, y: cy + fSize * 0.34, p: 0.8 },
-          { x: cx - sway * 0.6, y: cy + step * 0.52, p: 0.65 },
-          { x: cx + (((i + 1) % 3) - 1) * 3.5, y: cy + step - fSize * 0.36, p: 0.5 },
+          { x: cx + sway - 2, y: cy + fSize * 0.34, p: 0.85 },
+          { x: cx - sway * 0.6, y: cy + step * 0.52, p: 0.6 },
+          { x: cx + (((i + 1) % 3) - 1) * 4.2, y: cy + step - fSize * 0.36, p: 0.45 },
         ],
-        3.6,
-        { taperStart: "hairline", taperEnd: "hairline", opacity: 0.72 }
+        2.8,
+        { taperStart: "hairline", taperEnd: "hairline", opacity: 0.72, feibai: 0.75 }
       );
     }
   }

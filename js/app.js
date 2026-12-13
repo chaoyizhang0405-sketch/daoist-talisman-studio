@@ -5,22 +5,22 @@ import {
   TALISMAN_PRESETS,
   SECRET_CHARS,
   ANATOMY_EXPLANATIONS,
-} from "./presets.js?v=8";
+} from "./presets.js?v=11";
 import {
   createNoise2D,
   renderPaperSurface,
   buildDecklePaperPath,
   clearGlyphSupportCache,
-} from "./brush-engine.js?v=8";
+} from "./brush-engine.js?v=11";
 import {
   composeTalismanOps,
   executeRenderOp,
   getResolvedSeals,
-} from "./talisman-composer.js?v=9";
+} from "./talisman-composer.js?v=11";
 import {
   getDaoistCalendarInfo,
   buildDevoteeInscription,
-} from "./lunar-ganzhi.js?v=8";
+} from "./lunar-ganzhi.js?v=11";
 
 const canvas = document.getElementById("talismanCanvas");
 const ctx = canvas.getContext("2d");
@@ -29,6 +29,12 @@ const paperCache = document.createElement("canvas");
 paperCache.width = canvas.width;
 paperCache.height = canvas.height;
 const paperCtx = paperCache.getContext("2d");
+
+// 独立透明墨层：支持多毫束飞白与宣纸纤维砂眼咬合（destination-out），叠合后完整透出底层真实手工纸肌理
+const inkCache = document.createElement("canvas");
+inkCache.width = canvas.width;
+inkCache.height = canvas.height;
+const inkCtx = inkCache.getContext("2d");
 
 const calInfo = getDaoistCalendarInfo(new Date());
 
@@ -602,10 +608,7 @@ function cancelAnimationIfRunning() {
   }
 }
 
-function renderTalismanNow() {
-  cancelAnimationIfRunning();
-  ensurePaperCached();
-
+function compositeInkAndPaper(sealOps = []) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(paperCache, 0, 0);
 
@@ -618,12 +621,28 @@ function renderTalismanNow() {
     state.deckleEdge
   );
   ctx.clip();
-
-  const ops = composeTalismanOps(canvas.width, canvas.height, state, noiseObj);
-  for (const op of ops) {
-    executeRenderOp(ctx, op, noiseObj);
+  ctx.drawImage(inkCache, 0, 0);
+  for (const sop of sealOps) {
+    executeRenderOp(ctx, sop, noiseObj);
   }
   ctx.restore();
+}
+
+function renderTalismanNow() {
+  cancelAnimationIfRunning();
+  ensurePaperCached();
+
+  inkCtx.clearRect(0, 0, inkCache.width, inkCache.height);
+  const ops = composeTalismanOps(canvas.width, canvas.height, state, noiseObj);
+  const sealOps = [];
+  for (const op of ops) {
+    if (op.kind === "seal") {
+      sealOps.push(op);
+    } else {
+      executeRenderOp(inkCtx, op, noiseObj);
+    }
+  }
+  compositeInkAndPaper(sealOps);
 }
 
 let renderQueued = false;
@@ -640,12 +659,13 @@ function playStrokeAnimation() {
   cancelAnimationIfRunning();
   ensurePaperCached();
 
+  inkCtx.clearRect(0, 0, inkCache.width, inkCache.height);
   const ops = composeTalismanOps(canvas.width, canvas.height, state, noiseObj);
+  const drawnSeals = [];
   let idx = 0;
   setStatus("正在存思运炁，按道门手书笔顺自符头至符脚逐笔挥毫……");
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(paperCache, 0, 0);
+  compositeInkAndPaper([]);
 
   let lastTime = performance.now();
   function step(now) {
@@ -660,17 +680,12 @@ function playStrokeAnimation() {
 
     if (now - lastTime >= delay) {
       lastTime = now;
-      ctx.save();
-      buildDecklePaperPath(
-        ctx,
-        canvas.width,
-        canvas.height,
-        noiseObj,
-        state.deckleEdge
-      );
-      ctx.clip();
-      executeRenderOp(ctx, op, noiseObj);
-      ctx.restore();
+      if (op.kind === "seal") {
+        drawnSeals.push(op);
+      } else {
+        executeRenderOp(inkCtx, op, noiseObj);
+      }
+      compositeInkAndPaper(drawnSeals);
       idx++;
     }
     animFrameId = requestAnimationFrame(step);

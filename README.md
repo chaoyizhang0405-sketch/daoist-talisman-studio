@@ -1,10 +1,10 @@
 <div align="center">
   <img src="./docs/app-icon.png" width="128" height="128" alt="道藏符箓图标" />
-  <h1>道藏符箓 v2.0 · 正统道家古法手书符箓工坊</h1>
-  <p><strong>存思运炁 · 一笔贯通 · 提按见骨 · 参校传世手抄符书与《正统道藏》真传精绘</strong></p>
+  <h1>道藏符箓 v2.1 · 正统道家古法手书符箓工坊</h1>
+  <p><strong>存思运炁 · 一笔贯通 · 毫芒见刷痕 · 参校传世手抄符书与《正统道藏》真传精绘</strong></p>
   <p>
     纯前端零构建依赖 + 原生 macOS (<code>Cocoa + WebKit</code>) 桌面应用<br/>
-    集<strong>高反差丝带毛笔引擎、松烟浓墨点朱双色、覆天燕尾敕令大盖、四大一笔贯通真传符身与古本剑齿收煞规制</strong>于一体
+    集<strong>28毫束物理刷痕毛笔引擎、9,574字全原生笔顺实时挥毫（零印刷体）、松烟点朱双色与四大真传一笔骨架</strong>于一体
   </p>
   <p>
     <a href="https://chaoyizhang0405-sketch.github.io/daoist-talisman-studio/"><strong>🌐 在线网页直接体验 (GitHub Pages)</strong></a>

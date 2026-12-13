@@ -1,26 +1,26 @@
-// 丹篆玄章 · 主控制器（十六符谱分类筛选、多字库预热、逐笔运笔动画、手书点朱、法印拖拽与高清导出）
+// 道藏符箓 · 主控制器 (v2.0 纯手书线条与真传一笔骨架升级版)
 
 import {
   PRESET_CATEGORIES,
   TALISMAN_PRESETS,
   SECRET_CHARS,
   ANATOMY_EXPLANATIONS,
-} from "./presets.js?v=5";
+} from "./presets.js?v=8";
 import {
   createNoise2D,
   renderPaperSurface,
   buildDecklePaperPath,
   clearGlyphSupportCache,
-} from "./brush-engine.js?v=5";
+} from "./brush-engine.js?v=8";
 import {
   composeTalismanOps,
   executeRenderOp,
   getResolvedSeals,
-} from "./talisman-composer.js?v=5";
+} from "./talisman-composer.js?v=9";
 import {
   getDaoistCalendarInfo,
   buildDevoteeInscription,
-} from "./lunar-ganzhi.js?v=6";
+} from "./lunar-ganzhi.js?v=8";
 
 const canvas = document.getElementById("talismanCanvas");
 const ctx = canvas.getContext("2d");
@@ -33,35 +33,35 @@ const paperCtx = paperCache.getContext("2d");
 const calInfo = getDaoistCalendarInfo(new Date());
 
 const state = {
-  seed: 20261208,
+  seed: 20261213,
   activeCat: "all",
-  activePresetId: "zhenzhai",
+  activePresetId: "tianmen_mo",
   mainText: "鎮宅光明",
-  bodyMode: "fuxing",
-  fontFamily: "kouzan-gyosho",
-  fuTou: "riyue",
+  bodyMode: "tianmen_dianmo",
+  fontFamily: "kouzan-sousyo",
+  fuTou: "sanqing_ticks",
   chiLing: "chiling",
   dipper: true,
   cloudCoils: true,
   thunderSpiral: true,
-  sideCouplet: true,
+  sideCouplet: false,
   leftWing: "乾元亨利",
   rightWing: "家宅永安",
-  fuDan: "ziwei",
-  fuJiao: "sizong",
-  incantationText: "吾奉太上老君急急如律令",
-  paperStyle: "xianhuang",
-  inkStyle: "chensha",
+  fuDan: "integrated",
+  fuJiao: "xuanzhen",
+  incantationText: "",
+  paperStyle: "caoban",
+  inkStyle: "mojidianzhu",
   brushWeight: 1.0,
-  feibai: 0.45,
-  aging: 0.45,
+  feibai: 0.42,
+  aging: 0.38,
   deckleEdge: true,
-  borderFrame: true,
-  sealType: "daojingshibao",
-  sealMode: "dual",
-  sealDistress: 0.42,
+  borderFrame: false,
+  sealType: "none",
+  sealMode: "bottom",
+  sealDistress: 0.45,
   sealOffsets: {},
-  enableColophon: true,
+  enableColophon: false,
   dateColophonMode: "classic",
   dateColophonText: calInfo.classicColophon,
   honorific: "信士",
@@ -77,10 +77,6 @@ let noiseObj = createNoise2D(state.seed);
 let paperDirty = true;
 let animFrameId = null;
 
-// ---------------------------------------------------------------------------
-// 初始化 UI 与事件绑定
-// ---------------------------------------------------------------------------
-
 function initUI() {
   // 1. 左侧分栏 Tab
   document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -89,7 +85,9 @@ function initUI() {
         b.classList.remove("active");
         b.setAttribute("aria-selected", "false");
       });
-      document.querySelectorAll(".tab-content").forEach((sec) => sec.classList.remove("active"));
+      document
+        .querySelectorAll(".tab-content")
+        .forEach((sec) => sec.classList.remove("active"));
       btn.classList.add("active");
       btn.setAttribute("aria-selected", "true");
       document.getElementById(btn.dataset.tab)?.classList.add("active");
@@ -142,7 +140,9 @@ function initUI() {
     } else {
       customDateInp.classList.add("hidden");
       state.dateColophonText =
-        selDateMode.value === "detailed" ? calInfo.detailedColophon : calInfo.classicColophon;
+        selDateMode.value === "detailed"
+          ? calInfo.detailedColophon
+          : calInfo.classicColophon;
     }
     requestRender();
   });
@@ -164,7 +164,9 @@ function initUI() {
   };
   document.getElementById("selectHonorific").addEventListener("change", syncDevotee);
   document.getElementById("inputDevoteeName").addEventListener("input", syncDevotee);
-  document.getElementById("selectDevoteeSuffix").addEventListener("change", syncDevotee);
+  document
+    .getElementById("selectDevoteeSuffix")
+    .addEventListener("change", syncDevotee);
 
   bindInput("inputMainText", "input", (v) => {
     state.mainText = v || "道炁長存";
@@ -263,37 +265,41 @@ function initUI() {
   });
 
   // 5. 自定义本地字体载入
-  document.getElementById("inputCustomFont").addEventListener("change", async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const buf = await file.arrayBuffer();
-      const face = new FontFace("CustomDaoistFont", buf);
-      await face.load();
-      document.fonts.add(face);
-      clearGlyphSupportCache();
+  document
+    .getElementById("inputCustomFont")
+    .addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const face = new FontFace("CustomDaoistFont", buf);
+        await face.load();
+        document.fonts.add(face);
+        clearGlyphSupportCache();
 
-      const opt = document.getElementById("optCustomFont");
-      opt.disabled = false;
-      opt.textContent = `自定义：${file.name.replace(/\.[^.]+$/, "")}`;
-      const sel = document.getElementById("selectFontFamily");
-      sel.value = "custom-daoist";
-      state.fontFamily = "custom-daoist";
-      setStatus(`已成功载入本地字体「${file.name}」，已切换为该字库渲染。`);
-      requestRender();
-    } catch (err) {
-      setStatus(`载入字体失败，请确认文件为有效的 .ttf / .otf / .woff2 格式。`);
-      console.error(err);
-    }
-  });
+        const opt = document.getElementById("optCustomFont");
+        opt.disabled = false;
+        opt.textContent = `自定义：${file.name.replace(/\.[^.]+$/, "")}`;
+        const sel = document.getElementById("selectFontFamily");
+        sel.value = "custom-daoist";
+        state.fontFamily = "custom-daoist";
+        setStatus(`已成功载入本地字体「${file.name}」，已切换为该字库渲染。`);
+        requestRender();
+      } catch (err) {
+        setStatus(`载入字体失败，请确认文件为有效的 .ttf / .otf / .woff2 格式。`);
+        console.error(err);
+      }
+    });
 
   // 6. 顶部核心仪式与导出按钮
-  document.getElementById("btnAnimateDraw").addEventListener("click", playStrokeAnimation);
+  document
+    .getElementById("btnAnimateDraw")
+    .addEventListener("click", playStrokeAnimation);
   document.getElementById("btnReseedQi").addEventListener("click", () => {
     state.seed = Math.floor(Math.random() * 90000000) + 10000000;
     noiseObj = createNoise2D(state.seed);
     paperDirty = true;
-    setStatus("已重新演化羊毫飞白、朱砂浓淡与黄表纸纤维分布。");
+    setStatus("已重新演化羊毫飞白丝缕、积墨浓淡与手工纸纤维分布。");
     requestRender();
   });
 
@@ -315,8 +321,12 @@ function initUI() {
     requestRender();
   });
 
-  document.getElementById("btnExportTalisman").addEventListener("click", () => exportImage("clean"));
-  document.getElementById("btnExportScroll").addEventListener("click", () => exportImage("scroll"));
+  document
+    .getElementById("btnExportTalisman")
+    .addEventListener("click", () => exportImage("clean"));
+  document
+    .getElementById("btnExportScroll")
+    .addEventListener("click", () => exportImage("scroll"));
 
   initCanvasPointerInteractions();
 }
@@ -349,7 +359,9 @@ function renderPresetGrid() {
   list.forEach((preset) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `preset-btn ${preset.id === state.activePresetId ? "active" : ""}`;
+    btn.className = `preset-btn ${
+      preset.id === state.activePresetId ? "active" : ""
+    }`;
     btn.dataset.id = preset.id;
     btn.innerHTML = `
       <span class="preset-name">${preset.name}</span>
@@ -389,7 +401,6 @@ function bindSlider(id, valId, formatter) {
   });
 }
 
-// 主动触发本地与分片 WebFont 按需加载并重绘
 async function warmupCoreFonts() {
   if (!document.fonts) return;
   const targets = [
@@ -406,14 +417,18 @@ async function warmupCoreFonts() {
     '36px "aoyagisosekifont"',
     '36px "Chong Xi Small Seal"',
   ];
-  await Promise.allSettled(targets.map((spec) => document.fonts.load(spec, "鎮宅光明勅令道經師寶")));
+  await Promise.allSettled(
+    targets.map((spec) =>
+      document.fonts.load(spec, "鎮宅光明玉帝北帝吾奉太上雷霆掃退百邪道經師寶")
+    )
+  );
   clearGlyphSupportCache();
   requestRender();
 }
 
 async function preloadSelectedFontAndRender(fontKey) {
   if (document.fonts) {
-    const sample = `${state.mainText}${state.leftWing}${state.rightWing}${state.incantationText}勅令雷聖法旨金章天書道經師寶`;
+    const sample = `${state.mainText}${state.leftWing}${state.rightWing}${state.incantationText}玉帝北帝吾奉太上雷霆敕令道經師寶`;
     const map = {
       "kouzan-gyosho": "KouzanMouhituFont",
       bakudai: "BakudaiLocal",
@@ -458,11 +473,13 @@ function applyPreset(presetId) {
   state.rightWing = p.rightWing;
   state.fuDan = p.fuDan;
   state.fuJiao = p.fuJiao;
-  state.incantationText = p.incantation;
+  state.incantationText = p.incantation ?? "";
   state.paperStyle = p.paperStyle;
   state.inkStyle = p.inkStyle;
   state.sealType = p.sealType;
   state.sealMode = p.sealMode;
+  state.borderFrame = Boolean(p.borderFrame);
+  state.enableColophon = Boolean(p.enableColophon);
   state.sealOffsets = {};
   paperDirty = true;
 
@@ -476,21 +493,29 @@ function applyPreset(presetId) {
   document.getElementById("chkCloudCoils").checked = state.cloudCoils;
   document.getElementById("chkThunderSpiral").checked = state.thunderSpiral;
   document.getElementById("chkSideCouplet").checked = state.sideCouplet;
-  document.getElementById("sideCoupletInputs").classList.toggle("hidden", !state.sideCouplet);
+  document
+    .getElementById("sideCoupletInputs")
+    .classList.toggle("hidden", !state.sideCouplet);
   document.getElementById("inputLeftWing").value = state.leftWing;
   document.getElementById("inputRightWing").value = state.rightWing;
   document.getElementById("selectFuDan").value = state.fuDan;
   document.getElementById("selectFuJiao").value = state.fuJiao;
+  document.getElementById("chkBorderFrame").checked = state.borderFrame;
+  document.getElementById("chkEnableColophon").checked = state.enableColophon;
+  document
+    .getElementById("colophonConfigBox")
+    .classList.toggle("hidden", !state.enableColophon);
 
   const selInc = document.getElementById("selectIncantation");
-  const hasOption = Array.from(selInc.options).some((o) => o.value === p.incantation);
+  const incVal = p.incantation ?? "";
+  const hasOption = Array.from(selInc.options).some((o) => o.value === incVal);
   if (hasOption) {
-    selInc.value = p.incantation;
+    selInc.value = incVal;
     document.getElementById("inputCustomIncantation").classList.add("hidden");
   } else {
     selInc.value = "custom";
     const ci = document.getElementById("inputCustomIncantation");
-    ci.value = p.incantation;
+    ci.value = incVal;
     ci.classList.remove("hidden");
   }
 
@@ -513,16 +538,26 @@ function updateLorePanel(presetObj) {
   document.getElementById("loreTitle").textContent = p.name;
   document.getElementById("loreSummary").textContent = p.summary;
 
-  const tou = ANATOMY_EXPLANATIONS.fuTou[state.fuTou] || ANATOMY_EXPLANATIONS.fuTou.sanqing;
-  const ling = ANATOMY_EXPLANATIONS.chiLing[state.chiLing] || ANATOMY_EXPLANATIONS.chiLing.chiling;
-  const dan = ANATOMY_EXPLANATIONS.fuDan[state.fuDan] || ANATOMY_EXPLANATIONS.fuDan.ziwei;
-  const jiao = ANATOMY_EXPLANATIONS.fuJiao[state.fuJiao] || ANATOMY_EXPLANATIONS.fuJiao.xuanzhen;
-  const seal = ANATOMY_EXPLANATIONS.seal[state.sealType] || ANATOMY_EXPLANATIONS.seal.daojingshibao;
+  const tou =
+    ANATOMY_EXPLANATIONS.fuTou[state.fuTou] ||
+    ANATOMY_EXPLANATIONS.fuTou.sanqing_ticks;
+  const ling =
+    ANATOMY_EXPLANATIONS.chiLing[state.chiLing] ||
+    ANATOMY_EXPLANATIONS.chiLing.chiling;
+  const dan =
+    ANATOMY_EXPLANATIONS.fuDan[state.fuDan] ||
+    ANATOMY_EXPLANATIONS.fuDan.integrated;
+  const jiao =
+    ANATOMY_EXPLANATIONS.fuJiao[state.fuJiao] ||
+    ANATOMY_EXPLANATIONS.fuJiao.xuanzhen;
+  const seal =
+    ANATOMY_EXPLANATIONS.seal[state.sealType] ||
+    ANATOMY_EXPLANATIONS.seal.none;
 
   const items = [
     { part: "一 · 符头", title: tou.name, desc: tou.desc },
     { part: "二 · 宣谕", title: ling.name, desc: ling.desc },
-    { part: "三 · 符胆", title: dan.name, desc: dan.desc },
+    { part: "三 · 藏窍", title: dan.name, desc: dan.desc },
     { part: "四 · 符脚", title: jiao.name, desc: jiao.desc },
     { part: "五 · 法印", title: seal.title, desc: seal.desc },
   ];
@@ -575,7 +610,13 @@ function renderTalismanNow() {
   ctx.drawImage(paperCache, 0, 0);
 
   ctx.save();
-  buildDecklePaperPath(ctx, canvas.width, canvas.height, noiseObj, state.deckleEdge);
+  buildDecklePaperPath(
+    ctx,
+    canvas.width,
+    canvas.height,
+    noiseObj,
+    state.deckleEdge
+  );
   ctx.clip();
 
   const ops = composeTalismanOps(canvas.width, canvas.height, state, noiseObj);
@@ -601,7 +642,7 @@ function playStrokeAnimation() {
 
   const ops = composeTalismanOps(canvas.width, canvas.height, state, noiseObj);
   let idx = 0;
-  setStatus("正在存思运炁，按道门科仪自符头至符脚逐笔书丹……");
+  setStatus("正在存思运炁，按道门手书笔顺自符头至符脚逐笔挥毫……");
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(paperCache, 0, 0);
@@ -610,17 +651,23 @@ function playStrokeAnimation() {
   function step(now) {
     if (idx >= ops.length) {
       animFrameId = null;
-      setStatus("一气成符，已钤盖朱砂宝印，灵符告成！");
+      setStatus("一笔贯通，灵符告成！");
       return;
     }
 
     const op = ops[idx];
-    const delay = op.kind === "seal" ? 320 : op.kind === "glyph" ? 110 : 48;
+    const delay = op.kind === "seal" ? 300 : op.kind === "glyph" ? 105 : 44;
 
     if (now - lastTime >= delay) {
       lastTime = now;
       ctx.save();
-      buildDecklePaperPath(ctx, canvas.width, canvas.height, noiseObj, state.deckleEdge);
+      buildDecklePaperPath(
+        ctx,
+        canvas.width,
+        canvas.height,
+        noiseObj,
+        state.deckleEdge
+      );
       ctx.clip();
       executeRenderOp(ctx, op, noiseObj);
       ctx.restore();
@@ -639,8 +686,8 @@ function setHandDrawMode(enabled) {
   canvas.classList.toggle("hand-drawing", enabled);
   setStatus(
     enabled
-      ? "亲手执笔模式：按住鼠标或触控板即可在黄符上挥毫添笔、点朱开光。"
-      : "已退出手绘模式。您可直接拖动符上朱印调整钤印位置。"
+      ? "亲手点朱模式：按住鼠标或触控板即可在符纸上挥毫添笔、辰砂点朱开光。"
+      : "已退出手绘模式。若开启了法印，您可直接拖动符上朱印调整钤印位置。"
   );
 }
 
@@ -663,8 +710,8 @@ function initCanvasPointerInteractions() {
     if (state.handDrawMode) {
       canvas.setPointerCapture(e.pointerId);
       activeHandStroke = {
-        size: state.handBrushSize * 1.4,
-        points: [{ x: pt.x, y: pt.y, p: 1.1 }],
+        size: state.handBrushSize * 1.35,
+        points: [{ x: pt.x, y: pt.y, p: 1.08 }],
       };
       state.handStrokes.push(activeHandStroke);
       requestRender();
@@ -692,8 +739,8 @@ function initCanvasPointerInteractions() {
     if (activeHandStroke) {
       const prev = activeHandStroke.points[activeHandStroke.points.length - 1];
       const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y);
-      if (dist >= 3.5) {
-        const pressure = Math.max(0.45, Math.min(1.25, 1.25 - dist * 0.018));
+      if (dist >= 3.2) {
+        const pressure = Math.max(0.35, Math.min(1.25, 1.25 - dist * 0.02));
         activeHandStroke.points.push({ x: pt.x, y: pt.y, p: pressure });
         requestRender();
       }
@@ -701,8 +748,14 @@ function initCanvasPointerInteractions() {
     }
 
     if (draggingSealId) {
-      const nx = Math.max(120, Math.min(canvas.width - 120, pt.x - dragOffset.dx));
-      const ny = Math.max(130, Math.min(canvas.height - 130, pt.y - dragOffset.dy));
+      const nx = Math.max(
+        110,
+        Math.min(canvas.width - 110, pt.x - dragOffset.dx)
+      );
+      const ny = Math.max(
+        120,
+        Math.min(canvas.height - 120, pt.y - dragOffset.dy)
+      );
       state.sealOffsets[draggingSealId] = { x: nx, y: ny };
       requestRender();
     }
@@ -723,11 +776,14 @@ function initCanvasPointerInteractions() {
 
 function exportImage(mode = "clean") {
   renderTalismanNow();
-  const safeName = (state.mainText || "道家灵符").replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, "");
+  const safeName = (state.mainText || "道家灵符").replace(
+    /[^\u4e00-\u9fa5a-zA-Z0-9]/g,
+    ""
+  );
 
   if (mode === "clean") {
-    downloadCanvas(canvas, `正统道家黄符_${safeName}.png`);
-    setStatus(`已导出高清净符图片「正统道家黄符_${safeName}.png」。`);
+    downloadCanvas(canvas, `道藏手书灵符_${safeName}.png`);
+    setStatus(`已导出高清净符图片「道藏手书灵符_${safeName}.png」。`);
     return;
   }
 
@@ -738,7 +794,14 @@ function exportImage(mode = "clean") {
   out.height = outH;
   const octx = out.getContext("2d");
 
-  const bg = octx.createRadialGradient(outW / 2, outH * 0.45, 120, outW / 2, outH / 2, outH * 0.72);
+  const bg = octx.createRadialGradient(
+    outW / 2,
+    outH * 0.45,
+    120,
+    outW / 2,
+    outH / 2,
+    outH * 0.72
+  );
   bg.addColorStop(0, "#2c1f16");
   bg.addColorStop(0.58, "#17110c");
   bg.addColorStop(1, "#0c0906");
@@ -771,10 +834,19 @@ function exportImage(mode = "clean") {
   octx.restore();
 
   drawBrassPaperweight(octx, outW / 2, ty - 34, 440, 34, "太上台星 · 应变无停");
-  drawBrassPaperweight(octx, outW / 2, ty + canvas.height + 34, 440, 34, "道炁长存 · 万神咸听");
+  drawBrassPaperweight(
+    octx,
+    outW / 2,
+    ty + canvas.height + 34,
+    440,
+    34,
+    "道炁长存 · 万神咸听"
+  );
 
   const preset = TALISMAN_PRESETS.find((p) => p.id === state.activePresetId);
-  const titleText = preset ? `${preset.name} · ${preset.lineage}` : "道藏符箓 · 道家古法灵符";
+  const titleText = preset
+    ? `${preset.name} · ${preset.lineage}`
+    : "道藏符箓 · 道家古法手书灵符";
   octx.fillStyle = "rgba(228, 189, 120, 0.88)";
   octx.font = '600 28px "Noto Serif SC", "Songti SC", serif';
   octx.textAlign = "center";
@@ -798,21 +870,24 @@ function drawBrassPaperweight(ctx, cx, cy, w, h, inscription) {
   ctx.shadowOffsetY = 8;
 
   const grad = ctx.createLinearGradient(cx - w / 2, cy, cx + w / 2, cy);
-  grad.addColorStop(0, "#3a2915");
-  grad.addColorStop(0.25, "#72552c");
-  grad.addColorStop(0.5, "#9a7640");
-  grad.addColorStop(0.75, "#72552c");
-  grad.addColorStop(1, "#3a2915");
+  grad.addColorStop(0, "#3b2915");
+  grad.addColorStop(0.2, "#6e512b");
+  grad.addColorStop(0.5, "#8f6c3b");
+  grad.addColorStop(0.8, "#6e512b");
+  grad.addColorStop(1, "#3b2915");
+
   ctx.fillStyle = grad;
-  ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+  ctx.strokeStyle = "#b58d52";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 4);
+  ctx.fill();
+  ctx.stroke();
 
   ctx.shadowBlur = 0;
-  ctx.strokeStyle = "rgba(244, 210, 140, 0.55)";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(cx - w / 2, cy - h / 2, w, h);
-
-  ctx.fillStyle = "rgba(255, 236, 190, 0.88)";
-  ctx.font = '600 16px "Noto Serif SC", "Songti SC", serif';
+  ctx.shadowOffsetY = 0;
+  ctx.fillStyle = "rgba(245, 214, 152, 0.86)";
+  ctx.font = '600 15px "Noto Serif SC", "Songti SC", serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(inscription, cx, cy + 1);
@@ -820,40 +895,26 @@ function drawBrassPaperweight(ctx, cx, cy, w, h, inscription) {
 }
 
 function downloadCanvas(cvs, filename) {
-  const dataUrl = cvs.toDataURL("image/png");
-  if (window.webkit?.messageHandlers?.saveImage) {
-    window.webkit.messageHandlers.saveImage.postMessage({
-      filename,
-      dataUrl,
-    });
-    return;
-  }
   const link = document.createElement("a");
   link.download = filename;
-  link.href = dataUrl;
+  link.href = cvs.toDataURL("image/png");
+  document.body.appendChild(link);
   link.click();
+  link.remove();
 }
-
-// 供 macOS 原生菜单栏快捷键 (⌘S / ⇧⌘S / ⌘D / ⌘E) 调用
-window.__nativeStudioActions = {
-  exportClean: () => exportImage("clean"),
-  exportScroll: () => exportImage("scroll"),
-  animateDraw: () => playStrokeAnimation(),
-  reseedQi: () => document.getElementById("btnReseedQi")?.click(),
-  notifySaved: (pathStr) => setStatus(`已成功保存灵符至：${pathStr}`),
-};
 
 function setStatus(msg) {
   const el = document.getElementById("statusHint");
   if (el) el.textContent = msg;
 }
 
-// 启动并预热多款本地/云端书法字库
+// 启动初始化与多字库预热
 initUI();
-applyPreset("zhenzhai");
+applyPreset("tianmen_mo");
+renderTalismanNow();
 warmupCoreFonts();
-if (document.fonts) {
-  document.fonts.addEventListener("loadingdone", () => {
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
     clearGlyphSupportCache();
     requestRender();
   });

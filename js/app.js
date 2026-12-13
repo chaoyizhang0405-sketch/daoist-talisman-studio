@@ -910,9 +910,15 @@ function drawBrassPaperweight(ctx, cx, cy, w, h, inscription) {
 }
 
 function downloadCanvas(cvs, filename) {
+  const dataUrl = cvs.toDataURL("image/png");
+  if (window.webkit?.messageHandlers?.saveImage) {
+    window.webkit.messageHandlers.saveImage.postMessage({ filename, dataUrl });
+    setStatus(`正在唤起 macOS 原生保存面板导出「${filename}」……`);
+    return;
+  }
   const link = document.createElement("a");
   link.download = filename;
-  link.href = cvs.toDataURL("image/png");
+  link.href = dataUrl;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -922,6 +928,17 @@ function setStatus(msg) {
   const el = document.getElementById("statusHint");
   if (el) el.textContent = msg;
 }
+
+// 暴露给 macOS 原生菜单栏 (⌘S / ⇧⌘S / ⌘D / ⌘E) 与保存回调桥接
+window.__nativeStudioActions = {
+  exportClean: () => exportImage("clean"),
+  exportScroll: () => exportImage("scroll"),
+  animateDraw: () => playStrokeAnimation(),
+  reseedQi: () => document.getElementById("btnReseedQi")?.click(),
+  notifySaved: (savedPath) => {
+    setStatus(`已成功保存高清灵符至：${savedPath}`);
+  },
+};
 
 // 启动初始化与多字库预热
 initUI();
